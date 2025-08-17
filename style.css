@@ -1,0 +1,55 @@
+
+/* Shared FinBank styles - responsive multi-page layout */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:Inter,system-ui,Arial;background:#f3f4f6;color:#111827}
+a{color:inherit}
+.container{display:flex;min-height:100vh}
+.sidebar{width:260px;background:#fff;padding:18px;border-right:1px solid #e6e6e6;position:fixed;left:0;top:0;bottom:0;overflow:auto}
+.logo img{width:160px;margin-bottom:12px}
+.nav{display:flex;flex-direction:column;gap:6px}
+.nav a{padding:10px;border-radius:8px;color:#374151;text-decoration:none}
+.nav a.active{background:#ef3b2d;color:#fff}
+.sidebar .footer{position:absolute;left:18px;bottom:18px;color:#6b7280;font-size:13px}
+
+.main{margin-left:260px;flex:1;display:flex;flex-direction:column;min-width:0}
+.header{height:64px;background:#fff;border-bottom:1px solid #e6e6e6;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:50}
+.header .left{display:flex;align-items:center;gap:12px}
+.header input{padding:8px;border:1px solid #e6e6e6;border-radius:8px}
+.content{padding:20px;flex:1;overflow:auto}
+
+/* grid layout */
+.grid{display:grid;gap:12px}
+.grid-3{grid-template-columns:1fr 360px 280px}
+.grid-2{grid-template-columns:1fr 360px}
+@media (max-width:1100px){.main{margin-left:0}.sidebar{transform:translateX(-120%);position:fixed}.sidebar.open{transform:translateX(0)}.hamburger{display:block} .grid-3,.grid-2{grid-template-columns:1fr}}
+
+/* cards */
+.card{background:#fff;border:1px solid #eef2f6;padding:14px;border-radius:10px;box-shadow:0 6px 18px rgba(16,24,40,0.03)}
+.h1{font-size:20px;margin:0 0 6px}
+.muted{color:#6b7280}
+
+.widgets{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+@media(max-width:900px){.widgets{grid-template-columns:1fr}}
+
+.table-wrap{overflow:auto;border-radius:8px;border:1px solid #eef2f6;background:#fff}
+.table{width:100%;border-collapse:collapse;min-width:760px}
+.table th,.table td{padding:10px;border-bottom:1px solid #f6f7f9;text-align:left}
+.table th{background:#fafafa;position:sticky;top:0}
+
+.form label{display:block;margin-bottom:8px}
+.form input,.form select{width:100%;padding:8px;border-radius:8px;border:1px solid #e6e6e6}
+
+.primary{background:#ef3b2d;color:#fff;padding:8px 12px;border-radius:8px;border:0;cursor:pointer}
+.outline{background:transparent;border:1px solid #e6e6e6;padding:8px 12px;border-radius:8px;cursor:pointer}
+
+.hamburger{display:none;position:fixed;left:12px;top:12px;z-index:2000;padding:8px;border-radius:8px;border:1px solid #e6e6e6;background:#fff}
+.footer-bar{padding:12px;text-align:center;color:#6b7280;border-top:1px solid #e6e6e6;margin-top:18px}
+
+/* small utilities */
+.right{text-align:right}
+.small{font-size:13px;color:#6b7280}
+.legend{display:flex;gap:8px;align-items:center}
+.legend .dot{width:12px;height:12px;border-radius:6px;display:inline-block}
+
+/* responsive tables on mobile */
+@media(max-width:600px){ .table{min-width:520px} }

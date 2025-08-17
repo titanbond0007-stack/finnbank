@@ -1,0 +1,30 @@
+
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FinBank - Pagos</title><link rel="stylesheet" href="style.css"><script type="module" defer>
+import { loadCommonData, $, fmt, setupSidebar } from './common.js';
+await loadCommonData(); setupSidebar();
+const data = window.FIN;
+$('#payee-select').innerHTML = data.payees.map(p=>`<option value="${p.id}">${p.name} — ${p.service}</option>`).join('');
+$('#payment-from').innerHTML = data.accounts.map(a=>`<option value="${a.name}">${a.name} ($${fmt(a.balance)})</option>`).join('');
+$('#payment-form').addEventListener('submit', e=>{ e.preventDefault(); const ph={id:'ph'+Date.now(),date:new Date().toISOString().slice(0,10),payee:data.payees.find(p=>p.id==$('#payee-select').value).name,amount:Number($('#payment-amount').value),from:$('#payment-from').value}; data.payments.unshift(ph); renderPayments(); $('#payment-form').reset(); alert('Pago realizado (simulado)'); }); $('#payment-clear').addEventListener('click', ()=> $('#payment-form').reset());
+function renderPayments(){ $('#payments-history').innerHTML = data.payments.length ? data.payments.map(p=>`<div>${p.date}: ${p.payee} — $${fmt(p.amount)} <div class="muted">desde ${p.from}</div></div>`).join('') : '<div class="muted">Sin pagos</div>'; }
+renderPayments();
+</script></head>
+<body>
+  <div class="container">
+    <aside id="sidebar" class="sidebar">
+      <div class="logo"><img src="assets/logo.svg"></div>
+      <nav class="nav"><a href="dash.html">Dashboard</a><a href="accounts.html">Cuentas</a><a href="transfers.html">Transferencias</a><a href="payments.html" class="active">Pagos</a><a href="consults.html">Consultas</a><a href="settings.html">Configuración</a></nav>
+      <div class="footer">Ayuda +1 800 123 4567</div>
+    </aside>
+    <main class="main">
+      <header class="header"><div class="left"><button id="hamburger" class="hamburger">☰</button><h3 class="h1">Pagos</h3></div></header>
+      <div class="content">
+        <div class="card form"><form id="payment-form"><label>Beneficiario<select id="payee-select"></select></label><label>Desde<select id="payment-from"></select></label><label>Monto<input id="payment-amount" type="number" step="0.01"></label><div class="form-actions"><button class="primary" type="submit">Pagar</button><button class="outline" id="payment-clear" type="button">Limpiar</button></div></form></div>
+        <div id="payments-history" class="card"></div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

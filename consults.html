@@ -1,0 +1,25 @@
+
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FinBank - Consultas</title><link rel="stylesheet" href="style.css"><script type="module" defer>
+import { loadCommonData, $, setupSidebar } from './common.js';
+await loadCommonData(); setupSidebar();
+$('#chat-form').addEventListener('submit', e=>{ e.preventDefault(); const t=$('#chat-input').value.trim(); if(!t) return; const win=$('#chat-window'); const u=document.createElement('div'); u.className='chat-message user'; u.textContent=t; win.appendChild(u); $('#chat-input').value=''; setTimeout(()=>{ const b=document.createElement('div'); b.className='chat-message bot'; b.textContent='Gracias por su mensaje. Un agente le responderá en breve.'; win.appendChild(b); win.scrollTop = win.scrollHeight; },700); });
+</script></head>
+<body>
+  <div class="container">
+    <aside id="sidebar" class="sidebar">
+      <div class="logo"><img src="assets/logo.svg"></div>
+      <nav class="nav"><a href="dash.html">Dashboard</a><a href="accounts.html">Cuentas</a><a href="transfers.html">Transferencias</a><a href="payments.html">Pagos</a><a href="consults.html" class="active">Consultas</a><a href="settings.html">Configuración</a></nav>
+      <div class="footer">Ayuda +1 800 123 4567</div>
+    </aside>
+    <main class="main">
+      <header class="header"><div class="left"><button id="hamburger" class="hamburger">☰</button><h3 class="h1">Consultas</h3></div></header>
+      <div class="content">
+        <div class="card chat"><div id="chat-window" class="chat-window"></div><form id="chat-form" class="chat-form"><input id="chat-input"><button class="primary">Enviar</button></form></div>
+        <div class="card"><h3 class="h1">FAQ</h3><div><strong>¿Cómo cambio mi contraseña?</strong><p class="muted">Vaya a Configuración → Seguridad.</p></div></div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

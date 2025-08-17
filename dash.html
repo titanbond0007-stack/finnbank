@@ -1,0 +1,56 @@
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FinBank - Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script type="module" defer>
+    import { loadCommonData, $, fmt, setupSidebar, initChart } from './common.js';
+    await loadCommonData();
+    setupSidebar();
+    const data = window.FIN;
+    // render top widgets
+    $('#welcome').textContent = 'Bienvenido, Cliente';
+    const total = data.accounts.reduce((s,a)=>s+a.balance,0);
+    $('#total-balance').textContent = '$' + fmt(total);
+    // balance monthly
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const monthly = new Array(12).fill(0);
+    data.transactions.forEach(t=> { const d=new Date(t.date); monthly[d.getMonth()] += t.amount; });
+    initChart($('#balanceChart').getContext('2d'), 'line', { labels: months, datasets:[{ label:'Saldo neto', data: monthly.map(v=>Math.round(v/100)), fill:true }] }, {});
+    initChart($('#investChart').getContext('2d'), 'doughnut', { labels:['Bonos','Acciones','Fondos','Efectivo'], datasets:[{ data:[2500,4000,1500,1200] }] }, {});
+    // recent tx table
+    const txTbody = document.querySelector('#tx-table tbody');
+    data.transactions.slice().reverse().slice(0,10).forEach(t=>{ const tr=document.createElement('tr'); tr.innerHTML = `<td>${t.date}</td><td>${t.description}</td><td>${t.account}</td><td class="right">${t.amount<0?'- ':'+ '}$${fmt(Math.abs(t.amount))}</td>`; txTbody.appendChild(tr); });
+  </script>
+</head>
+<body>
+  <div class="container">
+    <aside id="sidebar" class="sidebar">
+      <div class="logo"><img src="assets/logo.svg" alt="FinBank"></div>
+      <nav class="nav">
+        <a href="dash.html" class="active">Dashboard</a>
+        <a href="accounts.html">Cuentas</a>
+        <a href="transfers.html">Transferencias</a>
+        <a href="payments.html">Pagos</a>
+        <a href="consults.html">Consultas</a>
+        <a href="settings.html">Configuración</a>
+      </nav>
+      <div class="footer">Ayuda +1 800 123 4567</div>
+    </aside>
+    <main class="main">
+      <header class="header"><div class="left"><button id="hamburger" class="hamburger">☰</button><h3 class="h1">Dashboard</h3></div><div class="right"><input placeholder="Buscar transacciones, cuentas..."></div></header>
+      <div class="content">
+        <div class="grid grid-3">
+          <div class="card welcome"><h2 class="h1" id="welcome">Bienvenido</h2><p class="muted">Resumen financiero</p><div><button class="primary">Transferir</button><button class="outline">Pagar</button></div></div>
+          <div class="card"><h3 class="h1">Saldo total</h3><div id="total-balance" class="h1">$0.00</div><canvas id="balanceChart"></canvas></div>
+          <div class="card"><h3 class="h1">Inversiones</h3><canvas id="investChart"></canvas></div>
+        </div>
+        <div class="card"><h3 class="h1">Movimientos recientes</h3><div class="table-wrap"><table id="tx-table" class="table"><thead><tr><th>Fecha</th><th>Descripción</th><th>Cuenta</th><th class="right">Monto</th></tr></thead><tbody></tbody></table></div></div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

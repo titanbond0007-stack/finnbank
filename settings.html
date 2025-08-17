@@ -1,0 +1,25 @@
+
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FinBank - Configuración</title><link rel="stylesheet" href="style.css"><script type="module" defer>
+import { loadCommonData, $, setupSidebar } from './common.js';
+await loadCommonData(); setupSidebar();
+$('#save-settings').addEventListener('click', ()=>{ alert('Configuración guardada (simulado)'); });
+</script></head>
+<body>
+  <div class="container">
+    <aside id="sidebar" class="sidebar">
+      <div class="logo"><img src="assets/logo.svg"></div>
+      <nav class="nav"><a href="dash.html">Dashboard</a><a href="accounts.html">Cuentas</a><a href="transfers.html">Transferencias</a><a href="payments.html">Pagos</a><a href="consults.html">Consultas</a><a href="settings.html" class="active">Configuración</a></nav>
+      <div class="footer">Ayuda +1 800 123 4567</div>
+    </aside>
+    <main class="main">
+      <header class="header"><div class="left"><button id="hamburger" class="hamburger">☰</button><h3 class="h1">Configuración</h3></div></header>
+      <div class="content">
+        <div class="card"><label>Nombre <input id="settings-name"></label><label>Email <input id="settings-email"></label><div class="form-actions"><button id="save-settings" class="primary">Guardar</button></div></div>
+        <div class="card"><h3 class="h1">Seguridad</h3><label>2FA <select><option>Activado</option><option>Desactivado</option></select></label></div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

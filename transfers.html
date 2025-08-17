@@ -1,0 +1,31 @@
+
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FinBank - Transferencias</title><link rel="stylesheet" href="style.css"><script type="module" defer>
+import { loadCommonData, $, fmt, setupSidebar } from './common.js';
+await loadCommonData();
+setupSidebar();
+const data = window.FIN;
+$('#transfer-from').innerHTML = data.accounts.map(a=>`<option value="${a.name}">${a.name} ($${fmt(a.balance)})</option>`).join('');
+$('#transfer-form').addEventListener('submit', e=>{ e.preventDefault(); const s={id:'s'+Date.now(),from:$('#transfer-from').value,to:$('#transfer-to').value,amount:Number($('#transfer-amount').value),date:$('#transfer-date').value||new Date().toISOString().slice(0,10)}; data.scheduled.unshift(s); renderScheduled(); $('#transfer-form').reset(); alert('Transferencia programada (simulada)'); });
+$('#transfer-clear').addEventListener('click', ()=> $('#transfer-form').reset());
+function renderScheduled(){ $('#scheduled').innerHTML = data.scheduled.length ? data.scheduled.map(s=>`<div>${s.date}: ${s.from} → ${s.to} — $${fmt(s.amount)} <div class="muted">${s.note||''}</div></div>`).join('') : '<div class="muted">Sin transferencias programadas</div>'; }
+renderScheduled();
+</script></head>
+<body>
+  <div class="container">
+    <aside id="sidebar" class="sidebar">
+      <div class="logo"><img src="assets/logo.svg"></div>
+      <nav class="nav"><a href="dash.html">Dashboard</a><a href="accounts.html">Cuentas</a><a href="transfers.html" class="active">Transferencias</a><a href="payments.html">Pagos</a><a href="consults.html">Consultas</a><a href="settings.html">Configuración</a></nav>
+      <div class="footer">Ayuda +1 800 123 4567</div>
+    </aside>
+    <main class="main">
+      <header class="header"><div class="left"><button id="hamburger" class="hamburger">☰</button><h3 class="h1">Transferencias</h3></div></header>
+      <div class="content">
+        <div class="card form"><form id="transfer-form"><label>Desde<select id="transfer-from"></select></label><label>Hacia<input id="transfer-to"></input></label><label>Monto<input id="transfer-amount" type="number" step="0.01"></label><label>Fecha<input id="transfer-date" type="date"></label><div class="form-actions"><button class="primary" type="submit">Programar</button><button class="outline" id="transfer-clear" type="button">Limpiar</button></div></form></div>
+        <div id="scheduled" class="card"></div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

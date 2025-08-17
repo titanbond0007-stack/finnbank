@@ -1,0 +1,47 @@
+
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FinBank - Cuentas</title><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script type="module" defer>
+import { loadCommonData, $, $$, fmt, setupSidebar, initChart, exportCSV } from './common.js';
+await loadCommonData();
+setupSidebar();
+const data = window.FIN;
+// render accounts list
+$('#accounts-list').innerHTML = data.accounts.map(a=>`<div><strong>${a.name}</strong><div class="muted">Cuenta ${a.number}</div><div class="right">$${fmt(a.balance)}</div></div>`).join('');
+// fill select and render table for first account
+const sel = $('#accounts-select');
+sel.innerHTML = data.accounts.map(a=>`<option value="${a.name}">${a.name}</option>`).join('');
+function renderAccountTx(name){
+  const tbody = document.querySelector('#accounts-tx tbody'); tbody.innerHTML='';
+  const rows = data.transactions.filter(t=> t.account===name).slice().reverse();
+  rows.slice(0,500).forEach(r=>{ const tr=document.createElement('tr'); tr.innerHTML = `<td>${r.date}</td><td>${r.description}</td><td class="right">${r.amount<0?'- ':'+ '}$${fmt(Math.abs(r.amount))}</td>`; tbody.appendChild(tr); });
+}
+sel.addEventListener('change', e=> renderAccountTx(e.target.value));
+renderAccountTx(sel.value || data.accounts[0].name);
+// simple inflow/outflow chart
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const inflow = new Array(12).fill(0); const outflow = new Array(12).fill(0);
+data.transactions.forEach(t=>{ const d=new Date(t.date); if(t.amount>0) inflow[d.getMonth()]+=t.amount; else outflow[d.getMonth()]+=Math.abs(t.amount); });
+initChart($('#accountsChart').getContext('2d'),'bar',{labels:months,datasets:[{label:'Ingresos',data:inflow.map(x=>Math.round(x/100))},{label:'Gastos',data:outflow.map(x=>Math.round(x/100))}]},{});
+// CSV export
+$('#export-csv').addEventListener('click', ()=>{ const rows=[['date','description','account','amount']].concat(data.transactions.map(t=>[t.date,t.description,t.account,t.amount])); exportCSV(rows,'transactions-full.csv'); });
+</script></head>
+<body>
+  <div class="container">
+    <aside id="sidebar" class="sidebar">
+      <div class="logo"><img src="assets/logo.svg"></div>
+      <nav class="nav"><a href="dash.html">Dashboard</a><a href="accounts.html" class="active">Cuentas</a><a href="transfers.html">Transferencias</a><a href="payments.html">Pagos</a><a href="consults.html">Consultas</a><a href="settings.html">Configuración</a></nav>
+      <div class="footer">Ayuda +1 800 123 4567</div>
+    </aside>
+    <main class="main">
+      <header class="header"><div class="left"><button id="hamburger" class="hamburger">☰</button><h3 class="h1">Cuentas</h3></div><div class="right"></div></header>
+      <div class="content">
+        <div id="accounts-list" class="card"></div>
+        <div class="card"><h3 class="h1">Movimientos por cuenta</h3><label>Cuenta: <select id="accounts-select"></select></label><div class="table-wrap"><table id="accounts-tx" class="table"><thead><tr><th>Fecha</th><th>Descripción</th><th class="right">Monto</th></tr></thead><tbody></tbody></table></div></div>
+        <div class="card"><h3 class="h1">Tendencias</h3><canvas id="accountsChart"></canvas></div>
+        <div class="card"><button id="export-csv" class="outline">Exportar CSV</button></div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
